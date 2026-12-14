@@ -18,7 +18,20 @@ function createCard(project) {
   return card;
 }
 
+const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+export function currentTheme() {
+  return state.theme ?? (darkQuery.matches ? 'dark' : 'light');
+}
+
+function renderTheme() {
+  const theme = currentTheme();
+  document.documentElement.dataset.theme = theme;
+  $('#theme').setAttribute('aria-pressed', String(theme === 'dark'));
+}
+
 export function render() {
+  renderTheme();
   const ready = state.phase === 'success';
   const stats = getStats();
   for (const key of ['total', 'working', 'done']) {

@@ -1,12 +1,33 @@
 import {state, isProjectList, addProject, changeStatus, removeProject, getVisibleProjects} from './state.js';
-import {render} from './render.js';
+import {render, currentTheme} from './render.js';
+import {readStorage, writeStorage} from './storage.js';
 
 const $ = selector => document.querySelector(selector);
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+const warn = text => { $('#warning').textContent = text; };
+
+// Пока список не загружен, сохраняем только тему (projects: null).
+function save() {
+  const projects = state.phase === 'success' ? state.projects : null;
+  if (!writeStorage(projects, state.theme)) {
+    warn('Не удалось сохранить: изменения останутся только до закрытия страницы.');
+  }
+}
+
 async function loadProjects() {
   state.phase = 'loading';
+  const saved = readStorage();
+  state.theme = saved.theme ?? state.theme;
+  if (saved.problem === 'corrupt') warn('Сохранённые данные повреждены. Загружен исходный список.');
+  if (saved.problem === 'unavailable') warn('Хранилище недоступно: изменения не сохранятся.');
   render();
+  if (saved.projects) {
+    state.projects = saved.projects;
+    state.phase = 'success';
+    render();
+    return;
+  }
   try {
     await delay(400); // искусственная задержка, чтобы увидеть Loading
     const response = await fetch('./data/projects.json', {cache: 'no-store'});
@@ -15,6 +36,7 @@ async function loadProjects() {
     if (!isProjectList(data)) throw new Error('Неверная структура JSON');
     state.projects = data;
     state.phase = 'success';
+    if (saved.problem === 'corrupt') save(); // заменяем повреждённую запись
   } catch (error) {
     console.warn('Загрузка не удалась:', error.message);
     state.phase = 'error';
@@ -57,6 +79,7 @@ function bindDialog() {
       form.elements.namedItem(Object.keys(errors)[0]).focus();
       return;
     }
+    save();
     form.reset();
     resetFilters();
     render();
@@ -82,6 +105,7 @@ function bindList() {
     const {id} = select.closest('article').dataset;
     const index = getVisibleProjects().findIndex(p => p.id === id);
     changeStatus(id, select.value);
+    save();
     render();
     focusCard(id, 'select', index);
   });
@@ -94,6 +118,7 @@ function bindList() {
     if (!window.confirm(`Удалить проект «${project.title}»?`)) return;
     const index = getVisibleProjects().findIndex(p => p.id === id);
     removeProject(id);
+    save();
     render();
     focusCard(id, 'button', index);
   });
@@ -102,6 +127,12 @@ function bindList() {
 function bindEvents() {
   bindDialog();
   bindList();
+  $('#theme').addEventListener('click', () => {
+    state.theme = currentTheme() === 'dark' ? 'light' : 'dark';
+    render();
+    save();
+  });
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
   $('#query').addEventListener('input', event => {
     state.query = event.target.value;
     render();
