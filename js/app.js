@@ -141,6 +141,10 @@ function bindEvents() {
     state.filter = event.target.value;
     render();
   });
+  $('#sort').addEventListener('change', event => {
+    state.sort = event.target.value;
+    render();
+  });
   $('#reset').addEventListener('click', () => {
     resetFilters();
     render();

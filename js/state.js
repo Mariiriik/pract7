@@ -1,7 +1,7 @@
 export const STATUSES = ['new', 'in_progress', 'done'];
 
 // Единственный источник истины. DOM — только отображение этих данных.
-export const state = {projects: [], query: '', filter: 'all', theme: null, phase: 'loading'};
+export const state = {projects: [], query: '', filter: 'all', sort: 'default', theme: null, phase: 'loading'};
 
 export function isProject(item) {
   if (!item || typeof item !== 'object') return false;
@@ -22,12 +22,23 @@ export function isProjectList(list) {
 
 const normalize = text => text.trim().toLocaleLowerCase('ru');
 
-// Поиск и фильтр действуют совместно; исходный массив не меняется.
+const byTitle = (a, b) => a.title.localeCompare(b.title, 'ru');
+const comparators = {
+  title_asc: byTitle,
+  title_desc: (a, b) => byTitle(b, a),
+  progress_asc: (a, b) => a.progress - b.progress || byTitle(a, b),
+  progress_desc: (a, b) => b.progress - a.progress || byTitle(a, b)
+};
+
+// Поиск, фильтр и сортировка действуют совместно; исходный массив не меняется.
 export function getVisibleProjects() {
   const query = normalize(state.query);
-  return state.projects.filter(p =>
+  const found = state.projects.filter(p =>
     (state.filter === 'all' || p.status === state.filter)
     && (normalize(p.title).includes(query) || normalize(p.description).includes(query)));
+  // filter() вернул копию, поэтому sort() не меняет state.projects
+  const compare = comparators[state.sort];
+  return compare ? found.sort(compare) : found;
 }
 
 // Производные данные не хранятся, а вычисляются по всем проектам.

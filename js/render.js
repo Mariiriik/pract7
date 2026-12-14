@@ -42,6 +42,7 @@ export function render() {
   list.replaceChildren(...visible.map(createCard));
   $('#query').value = state.query;
   $('#filter').value = state.filter;
+  $('#sort').value = state.sort;
   list.setAttribute('aria-busy', String(state.phase === 'loading'));
 
   let message = '';
@@ -53,5 +54,5 @@ export function render() {
   $('#error').textContent = state.phase === 'error' ? 'Не удалось загрузить проекты.' : '';
   $('#retry').hidden = state.phase !== 'error';
   $('#reset').hidden = !(ready && state.projects.length > 0 && visible.length === 0);
-  for (const id of ['#query', '#filter', '#add']) $(id).disabled = !ready;
+  for (const id of ['#query', '#filter', '#sort', '#add']) $(id).disabled = !ready;
 }
