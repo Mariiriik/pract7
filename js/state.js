@@ -20,8 +20,14 @@ export function isProjectList(list) {
     && new Set(list.map(p => p.id)).size === list.length;
 }
 
+const normalize = text => text.trim().toLocaleLowerCase('ru');
+
+// Поиск и фильтр действуют совместно; исходный массив не меняется.
 export function getVisibleProjects() {
-  return state.projects;
+  const query = normalize(state.query);
+  return state.projects.filter(p =>
+    (state.filter === 'all' || p.status === state.filter)
+    && (normalize(p.title).includes(query) || normalize(p.description).includes(query)));
 }
 
 // Производные данные не хранятся, а вычисляются по всем проектам.

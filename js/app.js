@@ -22,7 +22,25 @@ async function loadProjects() {
   render();
 }
 
+function resetFilters() {
+  state.query = '';
+  state.filter = 'all';
+}
+
 function bindEvents() {
+  $('#query').addEventListener('input', event => {
+    state.query = event.target.value;
+    render();
+  });
+  $('#filter').addEventListener('change', event => {
+    state.filter = event.target.value;
+    render();
+  });
+  $('#reset').addEventListener('click', () => {
+    resetFilters();
+    render();
+    $('#query').focus();
+  });
   $('#retry').addEventListener('click', async () => {
     await loadProjects();
     if (state.phase === 'success') $('#add').focus();

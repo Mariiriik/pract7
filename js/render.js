@@ -27,6 +27,8 @@ export function render() {
 
   const visible = ready ? getVisibleProjects() : [];
   list.replaceChildren(...visible.map(createCard));
+  $('#query').value = state.query;
+  $('#filter').value = state.filter;
   list.setAttribute('aria-busy', String(state.phase === 'loading'));
 
   let message = '';
