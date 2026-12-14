@@ -1,4 +1,4 @@
-import {state, isProjectList, addProject} from './state.js';
+import {state, isProjectList, addProject, changeStatus, removeProject, getVisibleProjects} from './state.js';
 import {render} from './render.js';
 
 const $ = selector => document.querySelector(selector);
@@ -64,8 +64,44 @@ function bindDialog() {
   });
 }
 
+// Карточки перерисовываются заново, поэтому фокус восстанавливаем по id.
+function focusCard(id, selector, fallbackIndex) {
+  const cards = [...$('#projects').children];
+  const card = cards.find(item => item.dataset.id === id)
+    ?? cards[Math.min(fallbackIndex, cards.length - 1)];
+  (card?.querySelector(selector) ?? $('#add')).focus();
+}
+
+// Делегирование: по одному обработчику на весь список.
+function bindList() {
+  const list = $('#projects');
+
+  list.addEventListener('change', event => {
+    const select = event.target.closest('select[data-action="status"]');
+    if (!select) return;
+    const {id} = select.closest('article').dataset;
+    const index = getVisibleProjects().findIndex(p => p.id === id);
+    changeStatus(id, select.value);
+    render();
+    focusCard(id, 'select', index);
+  });
+
+  list.addEventListener('click', event => {
+    const button = event.target.closest('button[data-action="delete"]');
+    if (!button || !list.contains(button)) return;
+    const {id} = button.closest('article').dataset;
+    const project = state.projects.find(p => p.id === id);
+    if (!window.confirm(`Удалить проект «${project.title}»?`)) return;
+    const index = getVisibleProjects().findIndex(p => p.id === id);
+    removeProject(id);
+    render();
+    focusCard(id, 'button', index);
+  });
+}
+
 function bindEvents() {
   bindDialog();
+  bindList();
   $('#query').addEventListener('input', event => {
     state.query = event.target.value;
     render();

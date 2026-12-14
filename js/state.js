@@ -55,3 +55,16 @@ export function addProject(title, description) {
   }
   return result;
 }
+
+export function changeStatus(id, status) {
+  const project = state.projects.find(p => p.id === id);
+  if (!project || !STATUSES.includes(status)) return;
+  project.status = status;
+  if (status === 'new') project.progress = 0;
+  else if (status === 'done') project.progress = 100;
+  else if (project.progress < 1 || project.progress > 99) project.progress = 50;
+}
+
+export function removeProject(id) {
+  state.projects = state.projects.filter(p => p.id !== id);
+}
