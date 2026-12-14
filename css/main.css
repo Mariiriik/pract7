@@ -31,7 +31,8 @@ label { display: grid; gap: var(--space-xs); }
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 12px; min-width: 0; overflow-wrap: anywhere;
 }
-.stats > div { font-size: .8rem; }
+.stats > div { padding-inline: var(--space-s); }
+.stats > div { font-size: clamp(.7rem, 3.3vw, .8rem); }
 .stats strong { display: block; font-size: 1.6rem; }
 .toolbar { grid-template-columns: minmax(0, 1fr); gap: var(--space-s); }
 .projects { grid-template-columns: minmax(0, 1fr); }
