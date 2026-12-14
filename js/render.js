@@ -1,2 +1,42 @@
 import {state, getVisibleProjects, getStats} from './state.js';
-export function render() { /* TODO: render cards, stats, loading/error/empty states, theme; use template and textContent */ }
+
+const $ = selector => document.querySelector(selector);
+const list = $('#projects');
+const template = $('#project-template');
+
+function createCard(project) {
+  const card = template.content.firstElementChild.cloneNode(true);
+  card.dataset.id = project.id;
+  card.querySelector('h2').textContent = project.title;
+  card.querySelector('p').textContent = project.description;
+  card.querySelector('select').value = project.status;
+  const bar = card.querySelector('progress');
+  bar.value = project.progress;
+  bar.setAttribute('aria-label', `Прогресс проекта «${project.title}»`);
+  card.querySelector('.percent').textContent = `Прогресс: ${project.progress}%`;
+  card.querySelector('button').setAttribute('aria-label', `Удалить проект «${project.title}»`);
+  return card;
+}
+
+export function render() {
+  const ready = state.phase === 'success';
+  const stats = getStats();
+  for (const key of ['total', 'working', 'done']) {
+    $(`#${key}`).textContent = ready ? stats[key] : '—';
+  }
+
+  const visible = ready ? getVisibleProjects() : [];
+  list.replaceChildren(...visible.map(createCard));
+  list.setAttribute('aria-busy', String(state.phase === 'loading'));
+
+  let message = '';
+  if (state.phase === 'loading') message = 'Загрузка проектов…';
+  else if (ready && state.projects.length === 0) message = 'Проектов пока нет. Добавьте первый.';
+  else if (ready && visible.length === 0) message = 'Ничего не найдено: измените поиск или фильтр.';
+  $('#message').textContent = message;
+
+  $('#error').textContent = state.phase === 'error' ? 'Не удалось загрузить проекты.' : '';
+  $('#retry').hidden = state.phase !== 'error';
+  $('#reset').hidden = !(ready && state.projects.length > 0 && visible.length === 0);
+  for (const id of ['#query', '#filter', '#add']) $(id).disabled = !ready;
+}
