@@ -74,16 +74,15 @@
 </template>
 <dialog id="dialog" aria-labelledby="dialog-title">
 <h2 id="dialog-title">Новый проект</h2>
-<form id="form">
-<label>Название <input name="title" required minlength="3" maxlength="80" autofocus>
-</label>
-<label>Описание <textarea name="description" required minlength="5" maxlength="240">
-</textarea>
-</label>
-<p id="form-error" role="alert">
-</p>
-<button type="submit">Создать</button>
+<form id="form" novalidate>
+<label>Название <input name="title" required minlength="3" maxlength="80" autofocus aria-describedby="title-error"></label>
+<p class="field-error" id="title-error" role="alert"></p>
+<label>Описание <textarea name="description" required minlength="5" maxlength="240" aria-describedby="description-error"></textarea></label>
+<p class="field-error" id="description-error" role="alert"></p>
+<div class="actions">
 <button type="button" id="cancel">Отмена</button>
+<button type="submit" class="primary">Создать</button>
+</div>
 </form>
 </dialog>
 <script type="module" src="js/app.js">

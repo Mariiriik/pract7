@@ -38,3 +38,20 @@ export function getStats() {
     done: state.projects.filter(p => p.status === 'done').length
   };
 }
+
+// Бизнес-правила формы проверяются после trim().
+export function validateProject(title, description) {
+  const values = {title: title.trim(), description: description.trim()};
+  const errors = {};
+  if (values.title.length < 3 || values.title.length > 80) errors.title = 'Название: от 3 до 80 символов.';
+  if (values.description.length < 5 || values.description.length > 240) errors.description = 'Описание: от 5 до 240 символов.';
+  return {values, errors, valid: Object.keys(errors).length === 0};
+}
+
+export function addProject(title, description) {
+  const result = validateProject(title, description);
+  if (result.valid) {
+    state.projects.push({id: crypto.randomUUID(), ...result.values, status: 'new', progress: 0});
+  }
+  return result;
+}

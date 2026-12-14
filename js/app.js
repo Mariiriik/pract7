@@ -1,4 +1,4 @@
-import {state, isProjectList} from './state.js';
+import {state, isProjectList, addProject} from './state.js';
 import {render} from './render.js';
 
 const $ = selector => document.querySelector(selector);
@@ -27,7 +27,45 @@ function resetFilters() {
   state.filter = 'all';
 }
 
+function showErrors(errors) {
+  for (const name of ['title', 'description']) {
+    const field = $('#form').elements.namedItem(name);
+    field.setAttribute('aria-invalid', String(Boolean(errors[name])));
+    $(`#${name}-error`).textContent = errors[name] ?? '';
+  }
+}
+
+function bindDialog() {
+  const dialog = $('#dialog');
+  const form = $('#form');
+
+  $('#add').addEventListener('click', () => {
+    form.reset();
+    showErrors({});
+    dialog.showModal();
+  });
+  $('#cancel').addEventListener('click', () => dialog.close());
+  // close срабатывает и после Escape, и после «Отмена», и после создания
+  dialog.addEventListener('close', () => $('#add').focus());
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const {errors, valid} = addProject(data.get('title'), data.get('description'));
+    showErrors(errors);
+    if (!valid) {
+      form.elements.namedItem(Object.keys(errors)[0]).focus();
+      return;
+    }
+    form.reset();
+    resetFilters();
+    render();
+    dialog.close();
+  });
+}
+
 function bindEvents() {
+  bindDialog();
   $('#query').addEventListener('input', event => {
     state.query = event.target.value;
     render();
